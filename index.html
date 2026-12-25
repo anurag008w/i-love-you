@@ -76,11 +76,14 @@ function colAt(u,v){
 
 function famOf(k){ if(k==='cyrl'||k==='grek') return "'N-"+k+"','N-latn',sans-serif"; return "'N-"+k+"',sans-serif"; }
 
+let fitS=0.33;
 function fitView(){
   const vw=Math.max(240,innerWidth||390), vh=Math.max(320,innerHeight||844);
   const contain=Math.min(vw/W,vh/H);
-  minS=contain*0.9;
-  if(!userZoomed){ s=contain; tx=(vw-W*s)/2; ty=(vh-H*s)/2; }
+  // never scale the fit image above 1:1 device pixels: cap the fit scale at 0.5 (poster is 1176 px wide)
+  fitS=Math.min(contain,0.5);
+  minS=fitS*0.9;
+  if(!userZoomed){ s=fitS; tx=(vw-W*s)/2; ty=(vh-H*s)/2; }
   clamp(); paint();
 }
 function clamp(){
@@ -91,7 +94,7 @@ function clamp(){
   if(h<=vh) ty=(vh-h)/2; else ty=Math.min(0,Math.max(vh-h,ty));
 }
 function layers(){
-  const textOn=s>=TEXTZ;
+  const textOn=s>=Math.max(TEXTZ,fitS*1.15);   // text only after a deliberate zoom past the fit view
   poster.style.display=textOn?'none':'block';
   poster.style.left=tx+'px'; poster.style.top=ty+'px';
   poster.style.width=(W*s)+'px'; poster.style.height=(H*s)+'px';
