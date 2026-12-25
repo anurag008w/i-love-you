@@ -64,7 +64,7 @@ PH.onload=function(){
     pcan=document.createElement('canvas'); pcan.width=SW; pcan.height=SH;
     pctx=pcan.getContext('2d'); pctx.drawImage(PH,0,0,SW,SH);
     pd=pctx.getImageData(0,0,SW,SH).data;
-    if(s>=TEXTZ) draw();
+    if(textOnNow()) draw();
   }catch(e){}
 };
 function colAt(u,v){
@@ -77,6 +77,7 @@ function colAt(u,v){
 function famOf(k){ if(k==='cyrl'||k==='grek') return "'N-"+k+"','N-latn',sans-serif"; return "'N-"+k+"',sans-serif"; }
 
 let fitS=0.33;
+function textOnNow(){ return s>=Math.max(TEXTZ,fitS*1.15); }   // text only after a deliberate zoom past the fit view
 function fitView(){
   const vw=Math.max(240,innerWidth||390), vh=Math.max(320,innerHeight||844);
   const contain=Math.min(vw/W,vh/H);
@@ -94,7 +95,7 @@ function clamp(){
   if(h<=vh) ty=(vh-h)/2; else ty=Math.min(0,Math.max(vh-h,ty));
 }
 function layers(){
-  const textOn=s>=Math.max(TEXTZ,fitS*1.15);   // text only after a deliberate zoom past the fit view
+  const textOn=textOnNow();
   poster.style.display=textOn?'none':'block';
   poster.style.left=tx+'px'; poster.style.top=ty+'px';
   poster.style.width=(W*s)+'px'; poster.style.height=(H*s)+'px';
@@ -222,7 +223,7 @@ try{
     var cx=parseFloat(q.get('cx')||'0.5'), cy=parseFloat(q.get('cy')||'0.42');
     tx=innerWidth/2-cx*W*s; ty=innerHeight/2-cy*H*s; clamp(); paint(); draw(); }
 }catch(e){}
-try{ if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ fitCache.clear(); if(s>=TEXTZ) draw(); }); }catch(e){}
+try{ if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ fitCache.clear(); if(textOnNow()) draw(); }); }catch(e){}
 var vw0=innerWidth, vh0=innerHeight;
 setTimeout(function(){ if(!userZoomed && (innerWidth!==vw0||innerHeight!==vh0)) fitView(); },300);
 document.body.dataset.ready='1';
